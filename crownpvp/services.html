@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Services | CrownPVP</title><meta name="description" content="Request a custom project from the CrownPVP team: websites, Discord bots, Minecraft plugins and more.">
+<meta name="theme-color" content="#0b0b0d">
+<link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><link rel="manifest" href="site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap"><link rel="stylesheet" href="css/mono.css?v=20261130-v7">
+</head>
+<body data-page="services"><div id="site-header"></div>
+<main>
+<section class="khero"><div class="wrap">
+  <span class="keyebrow">Services</span>
+  <h1>Work with the CrownPVP team</h1>
+  <p>Need a website, a Discord bot, a Minecraft plugin or something custom? Send us a short brief and we will get back to you with scope and a quote. No payment is taken on this page.</p>
+</div></section>
+<section class="tight"><div class="wrap split">
+  <form id="studio-form" class="kform" novalidate>
+    <h2>Project brief</h2>
+    <p>Your request goes to a separate project queue, not to player support.</p>
+    <div class="form-two">
+      <div><label for="sv-name">Your name</label><input id="sv-name" name="name" autocomplete="name" maxlength="64" required></div>
+      <div><label for="sv-email">Email address</label><input id="sv-email" name="email" type="email" autocomplete="email" maxlength="120" required></div>
+    </div>
+    <div style="margin-top:14px"><label for="sv-discord">Discord username (optional)</label><input id="sv-discord" name="discord" maxlength="64"></div>
+    <div style="margin:14px 0"><label for="sv-brief">What do you need?</label><textarea id="sv-brief" name="brief" minlength="30" maxlength="4000" rows="6" placeholder="Describe what you want built, any features you need and when you need it." required></textarea></div>
+    <div style="position:absolute;left:-9999px" aria-hidden="true"><label>Leave empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+    <p id="form-status" class="form-message" role="status" aria-live="polite"></p>
+    <button id="form-submit" class="btn" type="submit">Send brief</button>
+  </form>
+  <aside class="kaside">
+    <div class="kcard"><h3>What we build</h3><ul class="ktips"><li>Websites and landing pages</li><li>Discord bots</li><li>Minecraft plugins and server tools</li><li>Store and ticket systems</li></ul></div>
+    <div class="kcard"><h3>How it works</h3><ol class="ksteps"><li><b>Send a brief</b><span>Tell us what you need.</span></li><li><b>Get a quote</b><span>We confirm scope and price first.</span></li><li><b>We build it</b><span>You review progress along the way.</span></li></ol></div>
+  </aside>
+</div></section>
+</main>
+<div id="site-footer"></div>
+<script src="js/config.js?v=20261130-verified2"></script><script src="js/app.js?v=20261127-cinematic-3"></script>
+<script>
+(() => {
+  const form = document.getElementById("studio-form"), button = document.getElementById("form-submit"), status = document.getElementById("form-status");
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+    const data = Object.fromEntries(new FormData(form).entries());
+    data.service = "Something custom"; data.budget = "Not sure yet"; data.timeline = "Flexible";
+    button.disabled = true; button.textContent = "Sending...";
+    status.style.color = ""; status.textContent = "Sending your request...";
+    try {
+      const response = await fetch("/api/service-tickets", { method: "POST", headers: { "content-type": "application/json", "x-requested-with": "crown" }, body: JSON.stringify(data) });
+      let result = {}; try { result = await response.json(); } catch { /* non-JSON error page */ }
+      if (!response.ok) throw new Error(result.error || "Our request system is having a problem. Please try again in a minute or contact us on Discord.");
+      form.reset();
+      status.style.color = "var(--ok)";
+      status.textContent = "Request received. Your project reference is " + (result.reference || "received") + ". Keep it for your records.";
+      button.textContent = "Sent";
+    } catch (error) {
+      status.style.color = "var(--bad)";
+      status.textContent = error.message || "Something went wrong. Please try again.";
+      button.disabled = false; button.textContent = "Try again";
+    }
+  });
+})();
+</script>
+</body></html>
