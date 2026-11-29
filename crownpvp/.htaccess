@@ -1,3 +1,0 @@
-RewriteEngine On
-RewriteRule ^trace\.html$ /trace [R=301,L]
-RewriteRule ^trace$ /trace/index.html [L]
