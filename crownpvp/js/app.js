@@ -60,7 +60,7 @@ const CP = window.CP = { $, $$, esc, fmt, toast, api, date, ago, clean, head, re
 
 const monoStyles = document.createElement("link");
 monoStyles.rel = "stylesheet";
-monoStyles.href = "css/mono.css?v=20261130-v4";
+monoStyles.href = "css/mono.css?v=20261130-v7";
 if (!document.querySelector('link[href^="css/mono.css"]')) document.head.append(monoStyles);
 
 /* ---------- Accounts + alerts (only when Supabase is configured in config.js) ---------- */

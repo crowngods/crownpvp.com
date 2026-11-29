@@ -3,6 +3,10 @@
   const root = document.getElementById("pf"), CP = window.CP, esc = CP.esc;
   const AV_OK = /^https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/avatars\//;
   const RANKS = { owner: "Owner", coowner: "Co-Owner", manager: "Manager", admin: "Admin", developer: "Developer", media: "Media", moderator: "Moderator", helper: "Helper" };
+  const IC = {"chat": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z\"/></svg>", "thumb": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 11v9H4v-9h3Zm0 0 4-7a2 2 0 0 1 2 2v3h5.2a2 2 0 0 1 2 2.3l-1 6.3a2 2 0 0 1-2 1.7H7\"/></svg>", "star": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3Z\"/></svg>", "cal": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"5\" width=\"17\" height=\"15.5\" rx=\"3\"/><path d=\"M8 3v4M16 3v4M3.5 10h17\"/></svg>"};
+  const norm = s => String(s || "").toLowerCase().replace(/[\s_.\-]+/g, "");
+  const VERIFIED = new Set(((window.CROWN && window.CROWN.verified) || []).map(norm));
+  const badge = name => VERIFIED.has(norm(name)) ? `<span class="pf-verified" title="Verified" aria-label="Verified"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l2.5 1.9 3.1-.1 1 2.9 2.6 1.8-.9 3 .9 3-2.6 1.8-1 2.9-3.1-.1L12 22.2l-2.5-1.9-3.1.1-1-2.9-2.6-1.8.9-3-.9-3 2.6-1.8 1-2.9 3.1.1L12 1.8z" fill="currentColor"/><path d="M8 12.2l2.7 2.7L16.3 9" fill="none" stroke="#0b0b0d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>` : "";
   const note = (h, link) => root.innerHTML = `<p class="hx-note" style="text-align:center;padding:40px 0">${h}${link ? ` <a href="login.html?next=profile.html" style="font-weight:700">Log in</a>` : ""}</p>`;
   const square = file => new Promise((ok, no) => {
     const i = new Image();
@@ -68,15 +72,32 @@
     }
 
     document.title = p.username + " | CrownPVP";
-    root.innerHTML = `<div class="pf-head"><div class="pf-av"><img src="${esc(pic)}" alt="${esc(p.username)}'s picture" width="170" height="170">${own ? `<label for="pf-file">Change picture</label><input id="pf-file" type="file" accept="image/*" hidden>` : ""}</div>
-      <div class="pf-info"><h1>${esc(p.username)}${p.staff_rank && RANKS[p.staff_rank] ? `<span class="pf-rank">${RANKS[p.staff_rank]}</span>` : ""}</h1>${presence}<span class="pf-likepill${likesEnabled ? "" : " off"}" title="Profile likes from other players"><span class="pf-heart" aria-hidden="true">♥</span><b data-profile-likes-pill>${likesEnabled ? likeCount.toLocaleString() : "—"}</b><em>${likesEnabled && likeCount === 1 ? "like" : "likes"}</em></span><p><b>Joined:</b> ${esc(joined)}</p>
-      <p class="pf-bio${p.bio ? "" : " empty"}">${p.bio ? esc(p.bio) : own ? "You have not written a bio yet." : "This player has not written a bio yet."}</p></div>
-      <div class="pf-act">${actions}${likeControl}</div></div>
-      <div class="pf-stats"><div><b>${Number(p.comments || 0).toLocaleString()}</b><span>Comments</span></div><div><b>${Number(p.reactions || 0).toLocaleString()}</b><span>Reactions</span></div><div class="pf-likes-stat"><b data-profile-likes>${likesEnabled ? likeCount.toLocaleString() : "—"}</b><span>Profile likes</span></div><div><b>${esc(joined === "Unknown" ? "—" : joined.split(",")[1].trim())}</b><span>Member since</span></div></div>
+    const rankColor = { owner: "#f5c542", coowner: "#ff4d5e", manager: "#ff8a3d", admin: "#a78bfa", developer: "#2dd4bf", moderator: "#60a5fa", helper: "#4ade80", media: "#f472b6" }[p.staff_rank];
+    const num = v => Number(v || 0).toLocaleString();
+    const since = joined === "Unknown" ? "—" : joined.split(",")[1].trim();
+    root.innerHTML = `<section class="pf-hero"${rankColor ? ` style="--rc:${rankColor}"` : ""}><div class="pf-aurora" aria-hidden="true"></div>
+      <div class="pf-head"><div class="pf-av${p.is_online ? " is-online" : ""}"><div class="pf-frame"><span class="pf-ring" aria-hidden="true"></span><img src="${esc(pic)}" alt="${esc(p.username)}'s picture" width="176" height="176"><span class="pf-dot" aria-hidden="true"></span></div>${own ? `<label for="pf-file">Change picture</label><input id="pf-file" type="file" accept="image/*" hidden>` : ""}</div>
+      <div class="pf-info"><div class="pf-titlerow"><h1>${esc(p.username)}</h1>${badge(p.username)}${p.staff_rank && RANKS[p.staff_rank] ? `<span class="pf-rank">${RANKS[p.staff_rank]}</span>` : ""}</div>
+        <div class="pf-pills">${presence}<span class="pf-likepill${likesEnabled ? "" : " off"}" title="Profile likes from other players"><span class="pf-heart" aria-hidden="true">♥</span><b data-profile-likes-pill>${likesEnabled ? likeCount.toLocaleString() : "—"}</b><em>${likesEnabled && likeCount === 1 ? "like" : "likes"}</em></span><span class="pf-pill pf-joined">${IC.cal}<span>Joined <b>${esc(joined)}</b></span></span></div>
+        <p class="pf-bio${p.bio ? "" : " empty"}">${p.bio ? esc(p.bio) : own ? "You have not written a bio yet." : "This player has not written a bio yet."}</p>
+        <div class="pf-act">${actions}${likeControl}</div></div></div></section>
+      <div class="pf-stats"><div class="pf-stat">${IC.chat}<b data-n>${num(p.comments)}</b><span>Comments</span></div><div class="pf-stat">${IC.thumb}<b data-n>${num(p.reactions)}</b><span>Reactions</span></div><div class="pf-stat pf-likes-stat">${IC.star}<b data-profile-likes data-n>${likesEnabled ? likeCount.toLocaleString() : "—"}</b><span>Profile likes</span></div><div class="pf-stat">${IC.cal}<b>${esc(since)}</b><span>Member since</span></div></div>
       ${own ? `<div class="pf-edit" id="pf-edit" hidden>
         <section><h2>Bio</h2><textarea id="pf-bio" maxlength="300" aria-label="Bio" placeholder="Tell players about yourself">${esc(p.bio || "")}</textarea><div class="row"><button class="hx-btn sm" id="pf-save" type="button">Save bio</button><small id="pf-count"></small></div><p class="pf-msg" id="pf-m1" aria-live="polite"></p></section>
         <section><h2>Profile picture</h2><p class="hx-note">Pick a square-ish image. It is cropped to a square and shrunk for you.</p><div class="row"><label class="hx-btn sm dark" for="pf-file">Upload picture</label><button class="hx-btn sm dark" id="pf-clear" type="button">Use Minecraft head</button></div><p class="pf-msg" id="pf-m2" aria-live="polite"></p></section>
         <section><h2>Username</h2><p class="hx-note">${auth.profile?.username_changed ? "You have already used your one username change." : "You can change your username only once. Choose carefully."}</p><input type="text" id="pf-name" value="${esc(p.username)}" maxlength="16" pattern="[A-Za-z0-9_]{3,16}" aria-label="New username" ${auth.profile?.username_changed ? "disabled" : ""}><div class="row"><button class="hx-btn sm" id="pf-rename" type="button" ${auth.profile?.username_changed ? "disabled" : ""}>Change username</button></div><p class="pf-msg" id="pf-m3" aria-live="polite"></p></section></div>` : ""}`;
+
+    /* hero spotlight + stat count-up (skipped when reduced motion is on) */
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const hero = root.querySelector(".pf-hero");
+      hero?.addEventListener("pointermove", e => { const r = hero.getBoundingClientRect(); hero.style.setProperty("--mx", (e.clientX - r.left) + "px"); hero.style.setProperty("--my", (e.clientY - r.top) + "px"); });
+      root.querySelectorAll(".pf-stats b[data-n]").forEach(el => {
+        const to = parseInt(el.textContent.replace(/[^\d]/g, ""), 10); if (!to || to > 1e7) return;
+        const t0 = performance.now();
+        const step = t => { const k = Math.min(1, (t - t0) / 900); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))).toLocaleString(); if (k < 1) requestAnimationFrame(step); };
+        el.textContent = "0"; requestAnimationFrame(step);
+      });
+    }
 
     /* "Most liked players": shown when supabase/likes-leaderboard.sql has been run; silently skipped otherwise. */
     (async () => {
@@ -86,7 +107,7 @@
         const sec = document.createElement("section");
         sec.className = "pf-top"; sec.id = "top";
         sec.innerHTML = `<div class="pf-top-head"><span class="pf-heart" aria-hidden="true">♥</span><div><h2>Most liked players</h2><p>Players are ranked by profile likes from the community.</p></div></div>
-          <ol>${top.map((t, i) => `<li class="${t.username.toLowerCase() === p.username.toLowerCase() ? "me" : ""}"><span class="rk">${i + 1}</span><img src="${esc(AV_OK.test(t.avatar_url || "") ? t.avatar_url : CP.head(t.username, 64))}" alt="" width="36" height="36" loading="lazy"><a href="profile.html?u=${encodeURIComponent(t.username)}">${esc(t.username)}${t.staff_rank && RANKS[t.staff_rank] ? `<em>${RANKS[t.staff_rank]}</em>` : ""}</a><b>♥ ${Number(t.like_count || 0).toLocaleString()}</b></li>`).join("")}</ol>`;
+          <ol>${top.map((t, i) => `<li style="--i:${i}" class="${t.username.toLowerCase() === p.username.toLowerCase() ? "me" : ""}"><span class="rk">${i + 1}</span><img src="${esc(AV_OK.test(t.avatar_url || "") ? t.avatar_url : CP.head(t.username, 64))}" alt="" width="36" height="36" loading="lazy"><a href="profile.html?u=${encodeURIComponent(t.username)}">${esc(t.username)}${badge(t.username)}${t.staff_rank && RANKS[t.staff_rank] ? `<em>${RANKS[t.staff_rank]}</em>` : ""}</a><b>♥ ${Number(t.like_count || 0).toLocaleString()}</b></li>`).join("")}</ol>`;
         root.append(sec);
       } catch { /* leaderboard not set up */ }
     })();

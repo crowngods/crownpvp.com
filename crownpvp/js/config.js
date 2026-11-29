@@ -7,6 +7,8 @@ window.CROWN = {
   discordGuildId: "1560484926283972608",
   partnershipUrl: "https://discord.com/channels/1560484926283972608/1560484931321471038",
   supportChannel: "https://discord.com/channels/1560484926283972608/1560484931321471038",
+  // Accounts that get the verified check on their profile. Spaces, underscores and capitals are ignored when matching.
+  verified: ["ksa", "mediwal weed"],
   currency: "$",
   // Real status API (shows "unavailable" if it fails). Set to "" to disable.
   // Optional real per-player stats endpoint, e.g. "/api/stats/{name}" returning {"kills":12,"deaths":3}. Leave "" until connected.
